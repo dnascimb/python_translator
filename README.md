@@ -1,11 +1,12 @@
 # Translator API
 
-A REST API service built with Flask that provides language translation capabilities using Google Translate.
+A REST API service built with Flask that provides language translation and speech-to-text capabilities using Google Translate and OpenAI Whisper.
 
 ## Features
 
 - **Status Endpoint**: Health check endpoint to verify service availability
 - **Translation Endpoint**: Translate text between different languages using Google Translate
+- **Speech-to-Text Endpoint**: Convert audio files to text using OpenAI Whisper
 - **Error Handling**: Proper validation and error responses
 - **Integration Tests**: Comprehensive test suite to ensure API reliability
 
@@ -46,6 +47,36 @@ Translates text from one language to another.
 }
 ```
 
+### POST /speech-to-text
+Converts audio files to text using OpenAI Whisper.
+
+**Request:**
+- Method: POST
+- Content-Type: multipart/form-data
+- Form fields:
+  - `audio`: Audio file (required)
+  - `language`: Language hint (optional, e.g., "en", "es")
+
+**Supported Audio Formats:**
+- .wav, .mp3, .m4a, .flac, .ogg, .webm, .mp4, .aiff, .aif
+
+**Example using curl:**
+```bash
+curl -X POST http://localhost:5001/speech-to-text \
+  -F "audio=@your_audio_file.wav" \
+  -F "language=en"
+```
+
+**Response:**
+```json
+{
+  "transcribed_text": "This is the transcribed text from the audio",
+  "detected_language": "en",
+  "duration": 3.5,
+  "timestamp": "2025-10-05T01:16:46.453846"
+}
+```
+
 ## Setup and Installation
 
 ### Prerequisites
@@ -81,6 +112,7 @@ The project uses the following Python packages:
 
 - `Flask==2.3.3` - Web framework for the REST API
 - `googletrans==4.0.0rc1` - Google Translate integration
+- `openai-whisper==20231117` - OpenAI Whisper for speech-to-text
 - `pytest==7.4.2` - Testing framework
 - `requests==2.31.0` - HTTP library for tests
 
@@ -100,6 +132,18 @@ curl -X POST http://localhost:5001/translate \
     "origin_language": "en",
     "target_language": "es"
   }'
+```
+
+### Convert Speech to Text
+```bash
+# Upload an audio file for transcription
+curl -X POST http://localhost:5001/speech-to-text \
+  -F "audio=@path/to/your/audio.wav"
+
+# With optional language hint
+curl -X POST http://localhost:5001/speech-to-text \
+  -F "audio=@path/to/your/audio.wav" \
+  -F "language=en"
 ```
 
 ### Supported Language Codes
@@ -124,15 +168,17 @@ pytest test_api.py -v
 
 The tests will:
 - Automatically start and stop the Flask server
-- Test both endpoints with various scenarios
+- Test all endpoints (status, translate, speech-to-text) with various scenarios
 - Validate error handling and edge cases
-- Verify actual translation functionality
+- Verify actual translation and speech-to-text functionality
+- Create real audio files for authentic speech-to-text testing
 
 ## Project Structure
 
 ```
 translator/
 ├── app.py              # Main Flask application
+├── speech_to_text.py   # Speech-to-text service module
 ├── test_api.py         # Integration tests
 ├── requirements.txt    # Python dependencies
 └── README.md          # This file
@@ -153,5 +199,10 @@ If you encounter "Address already in use" for port 5000, the app is configured t
 ### Translation Errors
 If translations fail, ensure you have an active internet connection as the service uses Google Translate's online API.
 
+### Speech-to-Text Errors
+- Ensure audio files are in supported formats (.wav, .mp3, .m4a, .flac, .ogg, .webm, .mp4, .aiff, .aif)
+- First run may take longer as Whisper downloads the model (~140MB for base model)
+- For better performance, consider using smaller models (tiny, base) vs larger ones (small, medium, large)
+
 ### Test Failures
-If tests fail, make sure no other instance of the API is running and that port 5001 is available.
+If tests fail, make sure no other instance of the API is running and that port 5001 is available. Speech-to-text tests require macOS `say` command for generating test audio files.
