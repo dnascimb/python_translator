@@ -1,0 +1,519 @@
+{
+	"info": {
+		"_postman_id": "12345678-1234-1234-1234-123456789abc",
+		"name": "Translator API",
+		"description": "Complete API collection for the Translator service with translation, speech-to-text, and text-to-speech capabilities",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('status');",
+							"    pm.expect(jsonData).to.have.property('timestamp');",
+							"    pm.expect(jsonData).to.have.property('service');",
+							"    pm.expect(jsonData.status).to.eql('ok');",
+							"    pm.expect(jsonData.service).to.eql('translator-api');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/status",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"status"
+					]
+				},
+				"description": "Health check endpoint to verify service availability"
+			},
+			"response": []
+		},
+		{
+			"name": "Translate Text",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Translation response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('original_text');",
+							"    pm.expect(jsonData).to.have.property('translated_text');",
+							"    pm.expect(jsonData).to.have.property('origin_language');",
+							"    pm.expect(jsonData).to.have.property('target_language');",
+							"    pm.expect(jsonData).to.have.property('timestamp');",
+							"});",
+							"",
+							"pm.test(\"Translation occurred\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.original_text).to.not.eql(jsonData.translated_text);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"text_to_translate\": \"Hello world\",\n  \"origin_language\": \"en\",\n  \"target_language\": \"es\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/translate",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"translate"
+					]
+				},
+				"description": "Translate text from one language to another using Google Translate"
+			},
+			"response": []
+		},
+		{
+			"name": "Translate Text - French",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Translation response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('original_text');",
+							"    pm.expect(jsonData).to.have.property('translated_text');",
+							"    pm.expect(jsonData.origin_language).to.eql('en');",
+							"    pm.expect(jsonData.target_language).to.eql('fr');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"text_to_translate\": \"Good morning, how are you?\",\n  \"origin_language\": \"en\",\n  \"target_language\": \"fr\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/translate",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"translate"
+					]
+				},
+				"description": "Example translation to French"
+			},
+			"response": []
+		},
+		{
+			"name": "Speech to Text",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Speech-to-text response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('transcribed_text');",
+							"    pm.expect(jsonData).to.have.property('detected_language');",
+							"    pm.expect(jsonData).to.have.property('duration');",
+							"    pm.expect(jsonData).to.have.property('timestamp');",
+							"});",
+							"",
+							"pm.test(\"Transcribed text is not empty\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.transcribed_text.length).to.be.greaterThan(0);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "audio",
+							"type": "file",
+							"src": [],
+							"description": "Upload an audio file (.wav, .mp3, .m4a, .flac, .ogg, .webm, .mp4, .aiff, .aif)"
+						},
+						{
+							"key": "language",
+							"value": "en",
+							"description": "Optional language hint (e.g., 'en', 'es', 'fr')",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/speech-to-text",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"speech-to-text"
+					]
+				},
+				"description": "Convert audio files to text using OpenAI Whisper. Upload an audio file and optionally provide a language hint."
+			},
+			"response": []
+		},
+		{
+			"name": "Text to Speech - Basic",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is audio file\", function () {",
+							"    pm.expect(pm.response.headers.get('Content-Type')).to.eql('audio/aiff');",
+							"});",
+							"",
+							"pm.test(\"Audio file has content\", function () {",
+							"    pm.expect(pm.response.stream.length).to.be.greaterThan(0);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"text_to_speak\": \"Hello, this is a test of the text to speech functionality.\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/text-to-speech",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"text-to-speech"
+					]
+				},
+				"description": "Convert text to speech using default voice settings. Returns AIFF audio file."
+			},
+			"response": []
+		},
+		{
+			"name": "Text to Speech - Custom Voice",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is audio file\", function () {",
+							"    pm.expect(pm.response.headers.get('Content-Type')).to.eql('audio/aiff');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"text_to_speak\": \"Hello, this is Samantha speaking at a slower rate.\",\n  \"voice_id\": \"Samantha\",\n  \"rate\": 150,\n  \"volume\": 0.8\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/text-to-speech",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"text-to-speech"
+					]
+				},
+				"description": "Convert text to speech with custom voice, rate, and volume settings"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Available Voices",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Voices response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('available_voices');",
+							"    pm.expect(jsonData).to.have.property('current_properties');",
+							"    pm.expect(jsonData).to.have.property('timestamp');",
+							"});",
+							"",
+							"pm.test(\"Has available voices\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.available_voices.length).to.be.greaterThan(0);",
+							"});",
+							"",
+							"pm.test(\"Voice structure is correct\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    if (jsonData.available_voices.length > 0) {",
+							"        var voice = jsonData.available_voices[0];",
+							"        pm.expect(voice).to.have.property('name');",
+							"        pm.expect(voice).to.have.property('language');",
+							"        pm.expect(voice).to.have.property('description');",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/voices",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"voices"
+					]
+				},
+				"description": "Get list of available voices for text-to-speech conversion along with current voice properties"
+			},
+			"response": []
+		},
+		{
+			"name": "Translate - Missing Parameters (Error)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error');",
+							"    pm.expect(jsonData.error).to.include('Missing required parameters');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"text_to_translate\": \"Hello world\",\n  \"origin_language\": \"en\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/translate",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"translate"
+					]
+				},
+				"description": "Example of error handling - missing target_language parameter"
+			},
+			"response": []
+		},
+		{
+			"name": "Speech to Text - No File (Error)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error');",
+							"    pm.expect(jsonData.error).to.include('No audio file provided');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "{{base_url}}/speech-to-text",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"speech-to-text"
+					]
+				},
+				"description": "Example of error handling - no audio file provided"
+			},
+			"response": []
+		},
+		{
+			"name": "Text to Speech - Missing Text (Error)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Error response has correct structure\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error');",
+							"    pm.expect(jsonData.error).to.include('Missing required parameter: text_to_speak');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{base_url}}/text-to-speech",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"text-to-speech"
+					]
+				},
+				"description": "Example of error handling - missing text_to_speak parameter"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5001",
+			"type": "string"
+		}
+	]
+}
